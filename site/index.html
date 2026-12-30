@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大千AI百寶袋・珠寶鑑定權威文獻資料庫</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12l4 6-10 13L2 9Z'/%3E%3Cpath d='M11 3 8 9l4 13 4-13-3-6'/%3E%3Cpath d='M2 9h20'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./portal.css" />
+  <style>
+    html[data-embed="1"] .site-header { display: none; }
+  </style>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      if (p.get('embed') === '1') document.documentElement.dataset.embed = '1';
+      var t = p.get('theme') || localStorage.getItem('gem_portal_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <!-- 頁首（與大千AI百寶袋一致） -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <h1 class="brand-title">
+          <span class="brand-badge">大千AI百寶袋</span>
+          <span>珠寶鑑定權威文獻資料庫</span>
+        </h1>
+        <div class="header-meta" id="headerMeta">載入中…</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-outline" id="btnThemeToggle">深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主功能分頁列 -->
+  <nav class="gem-tabs-bar" aria-label="功能分頁">
+    <div class="gem-tabs-inner" id="mainTabs">
+      <button type="button" class="portal-tab active" data-tab="articles">文獻全文檢索</button>
+      <button type="button" class="portal-tab" data-tab="master">總目錄檢索</button>
+      <button type="button" class="portal-tab" data-tab="cheats">8 大品種峰位速查</button>
+      <button type="button" class="portal-tab" data-tab="deep">長篇 PDF 深度全譯</button>
+      <button type="button" class="portal-tab" data-tab="journals">165 份綜合期刊索引</button>
+      <button type="button" class="portal-tab" data-tab="editions">PDF 圖文版與勘誤</button>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- 提醒條 -->
+    <div class="notice-strip" id="coverageNotice">
+      <span id="coverageNoticeText">已啟用專注閱讀模式、自動章節大綱、燈箱鍵盤切換與本地圖檔備份。按 <kbd>Ctrl+K</kbd> 或 <kbd>/</kbd> 可快速搜尋。</span>
+      <span class="mono" id="imgStatBadge"></span>
+    </div>
+
+    <!-- 分頁 1：文獻全文檢索 -->
+    <section id="tab-articles">
+      <div class="panel" style="margin-bottom: 14px;">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label class="filter-label" for="fKeyword">關鍵字全文搜尋（標題／內文／波數／礦區／機構）</label>
+            <input type="search" id="fKeyword" class="field-input" placeholder="如：3309、PHT、抹谷、喀什米爾、綠松石、帕拉伊巴…" />
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="fVariety">寶石品種</label>
+            <select id="fVariety" class="field-select"><option value="">全部品種</option></select>
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="fInst">權威機構</label>
+            <select id="fInst" class="field-select"><option value="">全部機構</option></select>
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="fSort">排序方式</label>
+            <select id="fSort" class="field-select">
+              <option value="size">完整長文優先（長度由長到短）</option>
+              <option value="imgs">圖片數量由多到少</option>
+              <option value="year">年份由新到舊</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 鑑定台高頻場景快捷晶片 -->
+        <div class="quick-bar" id="quickBar">
+          <span class="quick-label">鑑定快搜：</span>
+          <button type="button" class="quick-chip" data-q="抹谷">抹谷紅藍寶</button>
+          <button type="button" class="quick-chip" data-q="莫三比克">莫三比克</button>
+          <button type="button" class="quick-chip" data-q="3309">無燒 / 3309</button>
+          <button type="button" class="quick-chip" data-q="鉛玻璃">鉛玻璃充填</button>
+          <button type="button" class="quick-chip" data-q="油滴">祖母綠油滴</button>
+          <button type="button" class="quick-chip" data-q="瓜地馬拉">瓜地馬拉翡翠</button>
+          <button type="button" class="quick-chip" data-q="綠松石">綠松石處理</button>
+          <button type="button" class="quick-chip" data-q="帕拉伊巴">帕拉伊巴</button>
+        </div>
+
+        <div class="tag-bar" id="tagBar"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;font-size:12.5px;color:var(--muted);">
+          <span id="countLabel">顯示 0 / 0 篇</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chkShowStubs" />
+              <span>顯示 &lt;3KB 短書目與摘要卡</span>
+            </label>
+            <button type="button" class="btn-outline" id="btnReset">重設條件</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="article-grid" id="articleGrid"></div>
+      <div style="text-align:center;margin-top:16px;">
+        <button type="button" class="btn-outline hidden" id="btnMore">載入更多文獻</button>
+      </div>
+    </section>
+
+    <!-- 分頁 2：全庫總目錄檢索（master_index.json） -->
+    <section id="tab-master" class="hidden">
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label class="filter-label" for="mKeyword">搜尋精選總目錄</label>
+            <input type="search" id="mKeyword" class="field-input" placeholder="如：CVD、無燒、翠榴石…" />
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="mVariety">寶石品種</label>
+            <select id="mVariety" class="field-select"><option value="">全部品種</option></select>
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="mInst">機構來源</label>
+            <select id="mInst" class="field-select"><option value="">全部機構</option></select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;font-size:12.5px;color:var(--muted);">
+          <span id="mCount">顯示 0 / 0 筆</span>
+          <button type="button" class="btn-outline" id="mReset">重設</button>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="clean-table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr><th>年份</th><th>品種</th><th>機構</th><th>主題</th><th>繁體中文標題</th><th>連結</th></tr>
+            </thead>
+            <tbody id="mBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：8 大品種峰位速查表 -->
+    <section id="tab-cheats" class="hidden">
+      <div id="cheatContainer"></div>
+    </section>
+
+    <!-- 分頁 4：3 篇長篇 PDF 深度全譯 -->
+    <section id="tab-deep" class="hidden">
+      <div class="tag-bar" style="border-top:0;padding-top:0;margin-bottom:14px;" id="deepNav"></div>
+      <div id="deepContainer"></div>
+    </section>
+
+    <!-- 分頁 5：165 份綜合期刊索引（含 6 份 GUILD 中文年報） -->
+    <section id="tab-journals" class="hidden">
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label class="filter-label" for="jKeyword">搜尋期刊／雜誌／年報（年份、刊名、關鍵字）</label>
+            <input type="search" id="jKeyword" class="field-input" placeholder="如：JoG、G&amp;G、2025、SSEF、GUILD、珍珠…" />
+          </div>
+          <div class="filter-field">
+            <label class="filter-label" for="jInst">機構／類別</label>
+            <select id="jInst" class="field-select"><option value="">全部來源</option></select>
+          </div>
+        </div>
+        <div style="padding-top:8px;font-size:12.5px;color:var(--muted);" id="jCount">顯示 0 / 0 份</div>
+      </div>
+      <div class="sec-card">
+        <div class="clean-table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr><th>年份</th><th>機構／類別</th><th>檔案名稱</th><th>大小</th><th>連結</th></tr>
+            </thead>
+            <tbody id="jBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 6：PDF 圖文版與誤標勘誤 -->
+    <section id="tab-editions" class="hidden">
+      <div class="article-grid" style="margin-bottom:16px;">
+        <a href="https://drive.google.com/file/d/1YRBH1_KBhyn7FIOvrklmR03b-0DVi-AD/view" target="_blank" rel="noopener" class="art-card" style="text-decoration:none;color:inherit;padding:16px;">
+          <div class="art-meta-top"><span>02_紅寶石_Ruby</span><span class="mono">1.66 MB</span></div>
+          <h3 class="art-title" style="margin:6px 0;">紅寶石英文 PDF 圖文閱讀版（9 份）</h3>
+          <p class="art-snippet">30 張高解析度顯微照片與光譜裁切、點擊放大、速查表。</p>
+        </a>
+        <a href="https://drive.google.com/file/d/1_iEZDPzdnw6wseo_FRThr35TamN1T2_U/view" target="_blank" rel="noopener" class="art-card" style="text-decoration:none;color:inherit;padding:16px;">
+          <div class="art-meta-top"><span>03_藍寶石_Sapphire</span><span class="mono">5.83 MB</span></div>
+          <h3 class="art-title" style="margin:6px 0;">藍寶石 PDF 圖文閱讀版（16 份）</h3>
+          <p class="art-snippet">含 PHT 斜鋯石、藍色鍍膜、Co²⁺/Co³⁺ 合成藍寶、SSEF 帕帕拉恰。</p>
+        </a>
+        <a href="https://drive.google.com/file/d/1CHmFgnHdYmzjNEADtlbploJ0Kmx65tzV/view" target="_blank" rel="noopener" class="art-card" style="text-decoration:none;color:inherit;padding:16px;">
+          <div class="art-meta-top"><span>01 &amp; 04–15 品種</span><span class="mono">5.29 MB</span></div>
+          <h3 class="art-title" style="margin:6px 0;">鑽石・祖母綠・翡翠・珍珠・彩寶（32 份）</h3>
+          <p class="art-snippet">含含鎳鑽石、油滴祖母綠、鸚鵡螺 DNA 珍珠、石油水晶 micro-CT。</p>
+        </a>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-card-head">GUILD 純圖片掃描中文年度市場報告（6 份｜無內嵌文字，待後續 OCR）</div>
+        <div class="clean-table-wrap">
+          <table class="clean-table">
+            <thead><tr><th>年份</th><th>類型</th><th>檔名</th><th>大小</th><th>Drive 連結</th></tr></thead>
+            <tbody id="guildBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-card-head">雲端原檔名誤標勘誤表（5 份）</div>
+        <div class="clean-table-wrap">
+          <table class="clean-table">
+            <thead><tr><th>所在資料夾</th><th>原檔名（誤標）</th><th>實際 PDF 內容</th></tr></thead>
+            <tbody id="misBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 閱讀彈窗（支援專注閱讀模式、字級調整與自動章節大綱） -->
+  <div class="reader-overlay" id="readerOverlay" role="dialog" aria-modal="true">
+    <div class="reader-panel" id="readerPanel">
+      <div class="reader-head">
+        <div style="min-width:0;">
+          <div id="rmMeta" class="reader-meta-pills"></div>
+          <h2 id="rmTitle"></h2>
+        </div>
+        <div class="reader-tools">
+          <div class="font-ctrl" role="group" aria-label="字體大小">
+            <button type="button" class="btn-tool" id="btnFontSm" title="縮小字體">A-</button>
+            <button type="button" class="btn-tool" id="btnFontMd" title="預設字體">A</button>
+            <button type="button" class="btn-tool" id="btnFontLg" title="放大字體">A+</button>
+          </div>
+          <button type="button" class="btn-outline" id="btnFocusMode" title="切換專注全螢幕閱讀">專注閱讀</button>
+          <button type="button" class="btn-outline" id="btnCopyCite">複製引文</button>
+          <button type="button" class="btn-primary" id="btnCloseReader">關閉</button>
+        </div>
+      </div>
+      <div class="reader-layout">
+        <div class="reader-body md-content" id="rmBody"></div>
+        <aside class="reader-toc hidden" id="rmToc" aria-label="章節大綱">
+          <div class="reader-toc-title">本文大綱</div>
+          <nav id="rmTocList"></nav>
+        </aside>
+      </div>
+      <div class="reader-foot">
+        <button type="button" class="btn-outline" id="btnPrev">← 上一篇</button>
+        <a id="rmOrigLink" href="#" target="_blank" rel="noopener" class="hidden">開啟原文網頁 ↗</a>
+        <button type="button" class="btn-outline" id="btnNext">下一篇 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 升級燈箱（支援 ← / → 切換與圖說） -->
+  <div class="lb-overlay" id="lightbox">
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="上一張">‹</button>
+    <div class="lb-stage">
+      <img id="lbImg" src="" alt="" />
+      <div class="lb-caption" id="lbCap"></div>
+    </div>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="下一張">›</button>
+    <button type="button" class="lb-close" id="lbClose" aria-label="關閉">×</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
