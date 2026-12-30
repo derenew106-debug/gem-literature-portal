@@ -20,41 +20,33 @@
   </script>
 </head>
 <body>
-  <!-- 頁首（與大千AI百寶袋一致） -->
+  <!-- 頁首（全站統一：返回選單 ＋ 深色模式） -->
   <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-wrap">
-        <h1 class="brand-title">
-          <span class="brand-badge">大千AI百寶袋</span>
-          <span>珠寶鑑定權威文獻資料庫</span>
-        </h1>
-        <div class="header-meta" id="headerMeta">載入中…</div>
-      </div>
-      <div class="header-actions">
-        <a class="btn-outline" href="https://derenew106-debug.github.io/luxury-price-tracker/portal/" style="text-decoration:none;display:inline-flex;align-items:center;">← 返回選單</a>
-        <a class="btn-outline" href="https://derenew106-debug.github.io/gem-auction-tracker/" style="text-decoration:none;display:inline-flex;align-items:center;">拍賣行情</a>
-        <a class="btn-outline" href="https://derenew106-debug.github.io/luxury-price-tracker/" style="text-decoration:none;display:inline-flex;align-items:center;">精品行情</a>
-        <button type="button" class="btn-outline" id="btnThemeToggle">深色模式</button>
-      </div>
+    <div class="header-inner" style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <a class="btn-outline" href="https://derenew106-debug.github.io/luxury-price-tracker/portal/" style="text-decoration:none;display:inline-flex;align-items:center;font-size:13px;padding:6px 11px;min-height:36px;">← 返回選單</a>
+      <button type="button" class="btn-outline" id="btnThemeToggle" style="font-size:13px;padding:6px 11px;min-height:36px;">深色模式</button>
     </div>
   </header>
 
   <!-- 主功能分頁列 -->
   <nav class="gem-tabs-bar" aria-label="功能分頁">
-    <div class="gem-tabs-inner" id="mainTabs">
-      <button type="button" class="portal-tab active" data-tab="articles">文獻全文檢索</button>
-      <button type="button" class="portal-tab" data-tab="master">總目錄檢索</button>
-      <button type="button" class="portal-tab" data-tab="cheats">8 大品種峰位速查</button>
-      <button type="button" class="portal-tab" data-tab="deep">長篇 PDF 深度全譯</button>
-      <button type="button" class="portal-tab" data-tab="journals">165 份綜合期刊索引</button>
-      <button type="button" class="portal-tab" data-tab="editions">PDF 圖文版與勘誤</button>
+    <div class="gem-tabs-inner" id="mainTabs" style="scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
+      <button type="button" class="portal-tab active" data-tab="articles" style="min-height:42px;scroll-snap-align:start;">文獻全文檢索</button>
+      <button type="button" class="portal-tab" data-tab="master" style="min-height:42px;scroll-snap-align:start;">總目錄檢索</button>
+      <button type="button" class="portal-tab" data-tab="cheats" style="min-height:42px;scroll-snap-align:start;">8 大品種峰位速查</button>
+      <button type="button" class="portal-tab" data-tab="deep" style="min-height:42px;scroll-snap-align:start;">長篇 PDF 深度全譯</button>
+      <button type="button" class="portal-tab" data-tab="journals" style="min-height:42px;scroll-snap-align:start;">165 份綜合期刊索引</button>
+      <button type="button" class="portal-tab" data-tab="editions" style="min-height:42px;scroll-snap-align:start;">PDF 圖文版與勘誤</button>
     </div>
   </nav>
 
   <main class="main-wrap">
     <!-- 提醒條 -->
-    <div class="notice-strip" id="coverageNotice">
-      <span id="coverageNoticeText">已啟用專注閱讀模式、自動章節大綱、燈箱鍵盤切換與本地圖檔備份。按 <kbd>Ctrl+K</kbd> 或 <kbd>/</kbd> 可快速搜尋。</span>
+    <div class="notice-strip" id="coverageNotice" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span id="coverageNoticeText">已啟用專注閱讀模式、自動章節大綱、燈箱鍵盤切換與本地圖檔備份。按 <kbd>Ctrl+K</kbd> 或 <kbd>/</kbd> 可快速搜尋。</span>
+        <span class="header-meta" id="headerMeta" style="font-size:11.5px;color:var(--muted);">載入中…</span>
+      </div>
       <span class="mono" id="imgStatBadge"></span>
     </div>
 
