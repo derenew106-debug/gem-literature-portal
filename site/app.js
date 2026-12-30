@@ -297,9 +297,21 @@
       $('btnCopyCite').textContent = '已複製';
       setTimeout(() => $('btnCopyCite').textContent = '複製引文', 1300);
     };
+    const bodyEl = $('rmBody');
+    const tocEl = $('rmToc');
     $('readerOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    bodyEl.scrollTop = 0;
+    tocEl.scrollTop = 0;
+    requestAnimationFrame(() => {
+      bodyEl.scrollTop = 0;
+      tocEl.scrollTop = 0;
+    });
   }
-  function closeReader() { $('readerOverlay').classList.remove('open'); }
+  function closeReader() {
+    $('readerOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
   $('btnCloseReader').onclick = closeReader;
   $('readerOverlay').onclick = e => { if (e.target === $('readerOverlay')) closeReader(); };
   $('btnPrev').onclick = () => openReader(state.curIdx - 1);
