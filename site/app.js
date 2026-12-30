@@ -391,7 +391,7 @@
       j.year ? `<span class="chip mono">${esc(j.year)}</span>` : '',
       j.pages ? `<span class="chip mono">${esc(j.pages)} 頁</span>` : '',
       `<span class="chip mono">${j.mb.toFixed(2)} MB</span>`,
-      deepItem ? `<span class="chip chip-strong">深度全譯</span>` : `<span class="chip">繁中導讀</span>`,
+      deepItem ? `<span class="chip chip-strong">深度全譯</span>` : (j.translated ? `<span class="chip chip-strong">繁中譯讀</span>` : `<span class="chip">繁中導讀</span>`),
     ].filter(Boolean).join('');
     $('rmMeta').innerHTML = pills;
     $('rmTitle').textContent = title;
@@ -452,7 +452,8 @@
     });
     jState.filtered = list;
     const deepCount = JOURNALS.filter(j => j.deep_id).length;
-    $('jCount').textContent = `顯示 ${list.length} / ${JOURNALS.length} 份綜合期刊／研究 PDF（其中 ${deepCount} 份已收錄繁中深度全譯）`;
+    const trCount = JOURNALS.filter(j => j.translated || j.deep_id).length;
+    $('jCount').textContent = `顯示 ${list.length} / ${JOURNALS.length} 份綜合期刊／研究 PDF（${trCount} 份繁中譯讀，含 ${deepCount} 份深度全譯）`;
 
     const grid = $('jGrid');
     const tblWrap = $('jTableWrap');
@@ -477,7 +478,7 @@
           : `<div class="art-thumb-empty">${esc(j.inst)} ・ ${esc(j.year || '')}</div>`;
         const statusChip = j.deep_id
           ? '<span class="chip chip-strong">深度全譯</span>'
-          : '<span class="chip">繁中導讀</span>';
+          : (j.translated ? '<span class="chip chip-strong">繁中譯讀</span>' : '<span class="chip">繁中導讀</span>');
         const pageChip = j.pages ? `<span class="chip mono">${esc(j.pages)}p</span>` : '';
         const topicChips = (j.topics || []).slice(0, 3).map(t => `<span class="chip">${esc(t)}</span>`).join('');
         card.innerHTML = `${thumbHtml}
