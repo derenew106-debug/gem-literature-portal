@@ -372,14 +372,22 @@
     const ql = jState.kw.trim().toLowerCase();
     const list = JOURNALS.filter(j => {
       if (jState.inst && j.inst !== jState.inst) return false;
-      if (ql) return j.name.toLowerCase().includes(ql) || j.inst.toLowerCase().includes(ql) || String(j.year).includes(ql);
+      if (ql) {
+        return j.name.toLowerCase().includes(ql) ||
+               j.inst.toLowerCase().includes(ql) ||
+               String(j.year).includes(ql) ||
+               (j.summary || '').toLowerCase().includes(ql);
+      }
       return true;
     });
     $('jCount').textContent = `顯示 ${list.length} / ${JOURNALS.length} 份綜合期刊／研究 PDF`;
     $('jBody').innerHTML = list.map(j => `<tr>
       <td class="mono">${esc(j.year || '—')}</td>
       <td><span class="chip">${esc(j.inst)}</span></td>
-      <td class="mono" style="word-break:break-all;">${esc(j.name)}</td>
+      <td>
+        <div class="mono" style="word-break:break-all;font-size:12.5px;">${esc(j.name)}</div>
+        ${j.summary ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45;">${j.pages ? `<span class="mono">[${j.pages}p]</span> ` : ''}${esc(j.summary)}</div>` : ''}
+      </td>
       <td class="mono" style="white-space:nowrap;">${j.mb.toFixed(2)} MB</td>
       <td style="white-space:nowrap;"><a href="https://drive.google.com/file/d/${esc(j.id)}/view" target="_blank" rel="noopener">開啟 PDF ↗</a></td>
     </tr>`).join('');
@@ -513,7 +521,11 @@
     // GUILD 年報 & 勘誤表
     $('guildBody').innerHTML = GUILD_REPORTS.map(g => `<tr>
       <td class="mono">${esc(g.year)}</td><td><span class="chip">${esc(g.cat)}</span></td>
-      <td class="mono">${esc(g.name)}</td><td class="mono">${g.mb.toFixed(2)} MB</td>
+      <td>
+        <div class="mono" style="font-size:12.5px;">${esc(g.name)}</div>
+        ${g.ocr_snippet ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45;"><span class="chip" style="font-size:10px;padding:0 5px;">已OCR ${Array.isArray(g.ocr_pages) ? g.ocr_pages.length : (g.ocr_pages || '')}p</span> ${esc(g.ocr_snippet)}</div>` : ''}
+      </td>
+      <td class="mono">${g.mb.toFixed(2)} MB</td>
       <td><a href="https://drive.google.com/file/d/${esc(g.id)}/view" target="_blank" rel="noopener">開啟 PDF ↗</a></td>
     </tr>`).join('');
     $('misBody').innerHTML = MISLABELED.map(m => `<tr>
