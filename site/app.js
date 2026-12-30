@@ -205,12 +205,13 @@
     const ql = state.kw.trim().toLowerCase();
     state.filtered = ARTICLES.filter(a => {
       if (!state.showStubs && a.sz < 3072) return false;
-      if (state.variety && a.vs !== state.variety) return false;
+      const aVars = Array.isArray(a.varieties) && a.varieties.length ? a.varieties : [a.vs];
+      if (state.variety && !aVars.includes(state.variety)) return false;
       if (state.inst && a.i !== state.inst) return false;
       if (state.tag && !a.tags.includes(state.tag)) return false;
       if (ql) {
         return a.t.toLowerCase().includes(ql) || a.i.toLowerCase().includes(ql) ||
-               a.vs.toLowerCase().includes(ql) || a.fn.toLowerCase().includes(ql) ||
+               aVars.join(' ').toLowerCase().includes(ql) || a.fn.toLowerCase().includes(ql) ||
                a.md.toLowerCase().includes(ql);
       }
       return true;
@@ -221,7 +222,7 @@
     else state.filtered.sort((a, b) => (parseInt(b.y) || 0) - (parseInt(a.y) || 0) || (b.sz - a.sz));
 
     const fullCount = ARTICLES.filter(a => a.sz >= 3072).length;
-    $('countLabel').textContent = `顯示 ${Math.min(state.limit, state.filtered.length)} / ${state.filtered.length} 篇（完整正文 ${fullCount} 篇，全庫共 ${ARTICLES.length} 筆）`;
+    $('countLabel').textContent = `顯示 ${Math.min(state.limit, state.filtered.length)} / ${state.filtered.length} 篇（去重完整正文 ${fullCount} 篇，全庫唯一共 ${ARTICLES.length} 篇）`;
 
     const grid = $('articleGrid');
     grid.innerHTML = '';
@@ -229,17 +230,19 @@
       const card = document.createElement('article');
       card.className = 'art-card';
       card.onclick = () => openReader(idx);
+      const aVars = Array.isArray(a.varieties) && a.varieties.length ? a.varieties : [a.vs];
+      const varLabel = aVars.join('・');
       const firstImg = a.imgs && a.imgs[0];
       const thumbHtml = firstImg
         ? `<img class="art-thumb" src="${esc(firstImg.local || firstImg.orig)}" alt="" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb=1;this.src='${esc(firstImg.orig || '')}';}" />`
-        : `<div class="art-thumb-empty">${esc(a.i)} ・ ${esc(a.vs)}</div>`;
+        : `<div class="art-thumb-empty">${esc(a.i)} ・ ${esc(varLabel)}</div>`;
       const sizeBadge = a.sz >= 8192 ? '<span class="chip chip-strong">完整長文</span>' : (a.sz >= 3072 ? '<span class="chip">完整中篇</span>' : '<span class="chip">摘要／短卡</span>');
       const imgChip = a.imgs.length ? `<span class="chip">圖 ${a.imgs.length}</span>` : '';
       const tagChips = a.tags.slice(0, 3).map(t => `<span class="chip">${esc(t)}</span>`).join('');
       card.innerHTML = `${thumbHtml}
         <div class="art-card-body">
           <div class="art-meta-top">
-            <span><strong>${esc(a.vs)}</strong> ・ ${esc(a.i)}${a.y ? ' ・ ' + esc(a.y) : ''}</span>
+            <span><strong>${esc(varLabel)}</strong> ・ ${esc(a.i)}${a.y ? ' ・ ' + esc(a.y) : ''}</span>
             <span class="mono">${(a.sz / 1024).toFixed(1)} KB</span>
           </div>
           <h3 class="art-title">${esc(a.t)}</h3>
@@ -255,8 +258,9 @@
     if (idx < 0 || idx >= state.filtered.length) return;
     state.curIdx = idx;
     const a = state.filtered[idx];
+    const aVars = Array.isArray(a.varieties) && a.varieties.length ? a.varieties : [a.vs];
     const pills = [
-      `<span class="chip chip-strong">${esc(a.vs)}</span>`,
+      ...aVars.map(v => `<span class="chip chip-strong">${esc(v)}</span>`),
       `<span class="chip">${esc(a.i)}</span>`,
       a.y ? `<span class="chip mono">${esc(a.y)}</span>` : '',
       `<span class="chip mono">${(a.sz / 1024).toFixed(1)} KB</span>`,
@@ -331,16 +335,17 @@
   function renderMaster() {
     const ql = mState.kw.trim().toLowerCase();
     const list = MASTER.filter(m => {
-      if (mState.variety && m.v !== mState.variety) return false;
+      const mVars = Array.isArray(m.vs) && m.vs.length ? m.vs : [m.v];
+      if (mState.variety && !mVars.includes(mState.variety)) return false;
       if (mState.inst && m.i !== mState.inst) return false;
       if (ql) {
         return m.t.toLowerCase().includes(ql) || m.e.toLowerCase().includes(ql) ||
-               m.k.toLowerCase().includes(ql) || m.v.toLowerCase().includes(ql) ||
+               m.k.toLowerCase().includes(ql) || mVars.join(' ').toLowerCase().includes(ql) ||
                m.i.toLowerCase().includes(ql) || String(m.y).includes(ql);
       }
       return true;
     });
-    $('mCount').textContent = `顯示 ${list.length} / ${MASTER.length} 筆精選總目錄紀錄`;
+    $('mCount').textContent = `顯示 ${list.length} / ${MASTER.length} 筆不重複精選總目錄紀錄`;
     $('mBody').innerHTML = list.map(m => `<tr>
       <td class="mono">${esc(m.y)}</td>
       <td style="white-space:nowrap;"><strong>${esc(m.v)}</strong></td>
@@ -390,7 +395,7 @@
     if (masterTab) masterTab.textContent = `總目錄檢索 (${MASTER.length})`;
 
     // 下拉選單（文獻）
-    const vars = [...new Set(ARTICLES.map(a => a.vs))].sort();
+    const vars = [...new Set(ARTICLES.flatMap(a => Array.isArray(a.varieties) ? a.varieties : [a.vs]))].sort();
     vars.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; $('fVariety').appendChild(o); });
     const insts = [...new Set(ARTICLES.map(a => a.i))].sort();
     insts.forEach(i => { const o = document.createElement('option'); o.value = i; o.textContent = i; $('fInst').appendChild(o); });
@@ -446,7 +451,7 @@
     };
 
     // 總目錄篩選
-    [...new Set(MASTER.map(m => m.v))].sort().forEach(v => {
+    [...new Set(MASTER.flatMap(m => Array.isArray(m.vs) ? m.vs : [m.v]))].sort().forEach(v => {
       const o = document.createElement('option'); o.value = v; o.textContent = v; $('mVariety').appendChild(o);
     });
     [...new Set(MASTER.map(m => m.i))].sort().forEach(i => {
