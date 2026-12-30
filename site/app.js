@@ -524,7 +524,27 @@
 
     renderArticles();
 
-    const initHash = (window.location.hash || '').replace(/^#/, '');
+    const params = new URLSearchParams(window.location.search);
+    const qpTab = params.get('tab');
+    const qpV = params.get('v');
+    const qpQ = params.get('q');
+    if (qpV) {
+      state.variety = qpV;
+      if ($('fVariety')) $('fVariety').value = qpV;
+      state.showStubs = true;
+      if ($('chkShowStubs')) $('chkShowStubs').checked = true;
+    }
+    if (qpQ) {
+      state.kw = qpQ;
+      if ($('fKeyword')) $('fKeyword').value = qpQ;
+      state.showStubs = true;
+      if ($('chkShowStubs')) $('chkShowStubs').checked = true;
+    }
+    if (qpV || qpQ) {
+      renderArticles();
+    }
+
+    const initHash = qpTab || (window.location.hash || '').replace(/^#/, '');
     if (['articles', 'master', 'cheats', 'deep', 'journals', 'editions'].includes(initHash)) {
       switchTab(initHash);
     }
