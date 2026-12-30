@@ -25,10 +25,12 @@
   }
 
   function makeFigHtml(im) {
-    const src = im.local || im.orig;
-    const fallback = im.orig ? ` onerror="if(this.dataset.fb){this.parentElement.remove();}else{this.dataset.fb=1;this.src='${esc(im.orig)}';}"` : ` onerror="this.parentElement.remove()"`;
-    const cap = im.alt ? `<figcaption>${esc(im.alt)}</figcaption>` : '';
-    return `<figure class="inline-fig"><img src="${esc(src)}" alt="${esc(im.alt || '')}" loading="lazy"${fallback} onclick="window.__zoom(this)" />${cap}</figure>`;
+    const obj = typeof im === 'string' ? { local: '', orig: im, alt: '' } : (im || {});
+    const src = obj.local || obj.orig;
+    if (!src) return '';
+    const fallback = obj.orig ? ` onerror="if(this.dataset.fb){this.parentElement.remove();}else{this.dataset.fb=1;this.src='${esc(obj.orig)}';}"` : ` onerror="this.parentElement.remove()"`;
+    const cap = obj.alt ? `<figcaption>${esc(obj.alt)}</figcaption>` : '';
+    return `<figure class="inline-fig"><img src="${esc(src)}" alt="${esc(obj.alt || '')}" loading="lazy"${fallback} onclick="window.__zoom(this)" />${cap}</figure>`;
   }
 
   function renderMdWithInlineImages(md, imgs, addHeadingIds) {
@@ -232,8 +234,9 @@
       card.onclick = () => openReader(idx);
       const aVars = Array.isArray(a.varieties) && a.varieties.length ? a.varieties : [a.vs];
       const varLabel = aVars.join('・');
-      const firstImg = a.imgs && a.imgs[0];
-      const thumbHtml = firstImg
+      const rawFirst = a.imgs && a.imgs[0];
+      const firstImg = typeof rawFirst === 'string' ? { local: '', orig: rawFirst, alt: '' } : rawFirst;
+      const thumbHtml = firstImg && (firstImg.local || firstImg.orig)
         ? `<img class="art-thumb" src="${esc(firstImg.local || firstImg.orig)}" alt="" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb=1;this.src='${esc(firstImg.orig || '')}';}" />`
         : `<div class="art-thumb-empty">${esc(a.i)} ・ ${esc(varLabel)}</div>`;
       const sizeBadge = a.sz >= 8192 ? '<span class="chip chip-strong">完整長文</span>' : (a.sz >= 3072 ? '<span class="chip">完整中篇</span>' : '<span class="chip">摘要／短卡</span>');
