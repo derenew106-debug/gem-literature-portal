@@ -166,13 +166,20 @@
             <select id="jInst" class="field-select"><option value="">全部來源</option></select>
           </div>
         </div>
-        <div style="padding-top:8px;font-size:12.5px;color:var(--muted);" id="jCount">顯示 0 / 0 份</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;">
+        <div style="font-size:12.5px;color:var(--muted);" id="jCount">顯示 0 / 0 份</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="tag-btn active" id="jViewCards" style="min-height:32px;padding:4px 12px;">卡片閱讀版</button>
+          <button type="button" class="tag-btn" id="jViewList" style="min-height:32px;padding:4px 12px;">列表總覽</button>
+        </div>
       </div>
-      <div class="sec-card">
+      </div>
+      <div id="jGrid" class="article-grid"></div>
+      <div class="sec-card hidden" id="jTableWrap">
         <div class="clean-table-wrap">
           <table class="clean-table">
             <thead>
-              <tr><th>年份</th><th>機構／類別</th><th>檔案名稱</th><th>大小</th><th>連結</th></tr>
+              <tr><th>年份</th><th>機構／類別</th><th>期刊名稱（繁中導讀）</th><th>大小</th><th>連結</th></tr>
             </thead>
             <tbody id="jBody"></tbody>
           </table>

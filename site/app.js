@@ -7,7 +7,8 @@
   let ARTICLES = [], MASTER = [], CHEATS = [], DEEP = [], JOURNALS = [], GUILD_REPORTS = [], MISLABELED = [];
   let state = { tab: 'articles', kw: '', variety: '', inst: '', tag: '', sort: 'size', showStubs: false, limit: 36, filtered: [], curIdx: -1 };
   let mState = { kw: '', variety: '', inst: '' };
-  let jState = { kw: '', inst: '' };
+  let jState = { kw: '', inst: '', view: 'cards', filtered: [], curIdx: -1 };
+  let readerMode = 'articles';
   let lbList = [], lbIdx = 0;
 
   const $ = id => document.getElementById(id);
@@ -259,6 +260,7 @@
 
   function openReader(idx) {
     if (idx < 0 || idx >= state.filtered.length) return;
+    readerMode = 'articles';
     state.curIdx = idx;
     const a = state.filtered[idx];
     const aVars = Array.isArray(a.varieties) && a.varieties.length ? a.varieties : [a.vs];
@@ -317,8 +319,8 @@
   }
   $('btnCloseReader').onclick = closeReader;
   $('readerOverlay').onclick = e => { if (e.target === $('readerOverlay')) closeReader(); };
-  $('btnPrev').onclick = () => openReader(state.curIdx - 1);
-  $('btnNext').onclick = () => openReader(state.curIdx + 1);
+  $('btnPrev').onclick = () => readerMode === 'journals' ? openJournalReader(jState.curIdx - 1) : openReader(state.curIdx - 1);
+  $('btnNext').onclick = () => readerMode === 'journals' ? openJournalReader(jState.curIdx + 1) : openReader(state.curIdx + 1);
 
   document.addEventListener('keydown', e => {
     const lbOpen = $('lightbox').classList.contains('open');
@@ -371,30 +373,141 @@
     </tr>`).join('');
   }
 
+  function openJournalReader(idx) {
+    if (idx < 0 || idx >= jState.filtered.length) return;
+    readerMode = 'journals';
+    jState.curIdx = idx;
+    const j = jState.filtered[idx];
+    const deepItem = j.deep_id ? DEEP.find(d => d.id === j.deep_id) : null;
+    const title = deepItem ? deepItem.title : (j.title_zh || j.name);
+    const md = deepItem ? deepItem.md : (j.md || j.summary || '');
+    const imgs = deepItem
+      ? (deepItem.imgs || []).map(im => ({ local: (im.src || '').replace(/^\.\//, ''), orig: '', alt: im.cap || '' }))
+      : (j.imgs || []);
+    const pdfUrl = `https://drive.google.com/file/d/${j.id}/view`;
+
+    const pills = [
+      `<span class="chip chip-strong">${esc(j.inst)}</span>`,
+      j.year ? `<span class="chip mono">${esc(j.year)}</span>` : '',
+      j.pages ? `<span class="chip mono">${esc(j.pages)} 頁</span>` : '',
+      `<span class="chip mono">${j.mb.toFixed(2)} MB</span>`,
+      deepItem ? `<span class="chip chip-strong">深度全譯</span>` : `<span class="chip">繁中導讀</span>`,
+    ].filter(Boolean).join('');
+    $('rmMeta').innerHTML = pills;
+    $('rmTitle').textContent = title;
+
+    const { html, toc } = renderMdWithInlineImages(md, imgs, true);
+    $('rmBody').innerHTML = html;
+
+    if (toc.length >= 2) {
+      $('rmTocList').innerHTML = toc.map(t => `<a href="#${t.id}" class="${t.level === 3 ? 'toc-h3' : ''}">${esc(t.text)}</a>`).join('');
+      $('rmToc').classList.remove('hidden');
+      $('rmTocList').querySelectorAll('a').forEach(lk => {
+        lk.onclick = e => {
+          e.preventDefault();
+          const target = $('rmBody').querySelector(lk.getAttribute('href'));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+    } else {
+      $('rmTocList').innerHTML = '';
+      $('rmToc').classList.add('hidden');
+    }
+
+    const lk = $('rmOrigLink');
+    lk.href = pdfUrl;
+    lk.classList.remove('hidden');
+    $('btnPrev').disabled = idx <= 0;
+    $('btnNext').disabled = idx >= jState.filtered.length - 1;
+    $('btnCopyCite').onclick = () => {
+      navigator.clipboard.writeText(`${title} — ${j.inst}${j.year ? ' (' + j.year + ')' : ''}\n${pdfUrl}`);
+      $('btnCopyCite').textContent = '已複製';
+      setTimeout(() => $('btnCopyCite').textContent = '複製引文', 1300);
+    };
+    const bodyEl = $('rmBody');
+    const tocEl = $('rmToc');
+    $('readerOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    bodyEl.scrollTop = 0;
+    tocEl.scrollTop = 0;
+    requestAnimationFrame(() => {
+      bodyEl.scrollTop = 0;
+      tocEl.scrollTop = 0;
+    });
+  }
+
   function renderJournals() {
     const ql = jState.kw.trim().toLowerCase();
     const list = JOURNALS.filter(j => {
       if (jState.inst && j.inst !== jState.inst) return false;
       if (ql) {
-        return j.name.toLowerCase().includes(ql) ||
+        return (j.title_zh || '').toLowerCase().includes(ql) ||
+               j.name.toLowerCase().includes(ql) ||
                j.inst.toLowerCase().includes(ql) ||
                String(j.year).includes(ql) ||
+               (j.topics || []).join(' ').toLowerCase().includes(ql) ||
                (j.summary || '').toLowerCase().includes(ql);
       }
       return true;
     });
-    $('jCount').textContent = `顯示 ${list.length} / ${JOURNALS.length} 份綜合期刊／研究 PDF`;
-    $('jBody').innerHTML = list.map(j => `<tr>
-      <td class="mono">${esc(j.year || '—')}</td>
-      <td><span class="chip">${esc(j.inst)}</span></td>
-      <td>
-        <div class="mono" style="word-break:break-all;font-size:12.5px;">${esc(j.name)}</div>
-        ${j.summary ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45;">${j.pages ? `<span class="mono">[${j.pages}p]</span> ` : ''}${esc(j.summary)}</div>` : ''}
-      </td>
-      <td class="mono" style="white-space:nowrap;">${j.mb.toFixed(2)} MB</td>
-      <td style="white-space:nowrap;"><a href="https://drive.google.com/file/d/${esc(j.id)}/view" target="_blank" rel="noopener">開啟 PDF ↗</a></td>
-    </tr>`).join('');
+    jState.filtered = list;
+    const deepCount = JOURNALS.filter(j => j.deep_id).length;
+    $('jCount').textContent = `顯示 ${list.length} / ${JOURNALS.length} 份綜合期刊／研究 PDF（其中 ${deepCount} 份已收錄繁中深度全譯）`;
+
+    const grid = $('jGrid');
+    const tblWrap = $('jTableWrap');
+    const btnCards = $('jViewCards');
+    const btnList = $('jViewList');
+    if (btnCards && btnList) {
+      btnCards.classList.toggle('active', jState.view === 'cards');
+      btnList.classList.toggle('active', jState.view === 'list');
+    }
+
+    if (jState.view === 'cards') {
+      grid.classList.remove('hidden');
+      tblWrap.classList.add('hidden');
+      grid.innerHTML = '';
+      list.forEach((j, idx) => {
+        const card = document.createElement('article');
+        card.className = 'art-card';
+        card.onclick = () => openJournalReader(idx);
+        const title = j.title_zh || j.name;
+        const thumbHtml = j.cover
+          ? `<img class="art-thumb" src="${esc(j.cover)}" alt="" loading="lazy" onerror="this.style.display='none';" />`
+          : `<div class="art-thumb-empty">${esc(j.inst)} ・ ${esc(j.year || '')}</div>`;
+        const statusChip = j.deep_id
+          ? '<span class="chip chip-strong">深度全譯</span>'
+          : '<span class="chip">繁中導讀</span>';
+        const pageChip = j.pages ? `<span class="chip mono">${esc(j.pages)}p</span>` : '';
+        const topicChips = (j.topics || []).slice(0, 3).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+        card.innerHTML = `${thumbHtml}
+          <div class="art-card-body">
+            <div class="art-meta-top">
+              <span><strong>${esc(j.inst)}</strong>${j.year ? ' ・ ' + esc(j.year) : ''}</span>
+              <span class="mono">${j.mb.toFixed(1)} MB</span>
+            </div>
+            <h3 class="art-title">${esc(title)}</h3>
+            <p class="art-snippet">${esc(j.sn || j.summary || '')}</p>
+            <div class="art-tags">${statusChip}${pageChip}${topicChips}</div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    } else {
+      grid.classList.add('hidden');
+      tblWrap.classList.remove('hidden');
+      $('jBody').innerHTML = list.map((j, idx) => `<tr style="cursor:pointer;" onclick="window.__openJ(${idx})">
+        <td class="mono">${esc(j.year || '—')}</td>
+        <td><span class="chip">${esc(j.inst)}</span></td>
+        <td>
+          <div style="font-size:13px;font-weight:600;">${esc(j.title_zh || j.name)} ${j.deep_id ? '<span class="chip chip-strong" style="font-size:10px;padding:0 5px;">深度全譯</span>' : ''}</div>
+          <div class="mono" style="word-break:break-all;font-size:11px;color:var(--muted);margin-top:2px;">${esc(j.name)}</div>
+        </td>
+        <td class="mono" style="white-space:nowrap;">${j.pages ? esc(j.pages) + 'p / ' : ''}${j.mb.toFixed(2)} MB</td>
+        <td style="white-space:nowrap;" onclick="event.stopPropagation()"><a href="https://drive.google.com/file/d/${esc(j.id)}/view" target="_blank" rel="noopener">開啟 PDF ↗</a></td>
+      </tr>`).join('');
+    }
   }
+  window.__openJ = openJournalReader;
 
   async function init() {
     const [cat, master, cheats, deep, jrn] = await Promise.all([
@@ -519,6 +632,8 @@
     });
     $('jKeyword').oninput = e => { jState.kw = e.target.value; renderJournals(); };
     $('jInst').onchange = e => { jState.inst = e.target.value; renderJournals(); };
+    if ($('jViewCards')) $('jViewCards').onclick = () => { jState.view = 'cards'; renderJournals(); };
+    if ($('jViewList')) $('jViewList').onclick = () => { jState.view = 'list'; renderJournals(); };
     renderJournals();
 
     // GUILD 年報 & 勘誤表
