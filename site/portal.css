@@ -186,15 +186,19 @@
 }
 .reader-head h2 { margin: 4px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
 .reader-body {
-  padding: 18px 22px;
+  padding: 28px 34px 36px;
   overflow-y: auto;
   flex: 1;
   background: var(--surface);
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.95;
+  letter-spacing: 0.025em;
+}
+@media (max-width: 640px) {
+  .reader-body { padding: 20px 18px 28px; font-size: 15.5px; }
 }
 .reader-foot {
-  padding: 10px 18px;
+  padding: 12px 20px;
   border-top: 1px solid var(--border);
   background: var(--surface-2);
   display: flex;
@@ -207,12 +211,12 @@
 
 /* 行內圖文穿插排版 */
 .inline-fig {
-  margin: 18px auto;
+  margin: 26px auto;
   max-width: 720px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px;
+  padding: 12px;
 }
 .inline-fig img {
   width: 100%;
@@ -221,27 +225,29 @@
   background: #ffffff;
   display: block;
   cursor: zoom-in;
+  border-radius: 4px;
 }
 .inline-fig figcaption {
-  margin-top: 7px;
-  font-size: 12px;
+  margin-top: 10px;
+  font-size: 12.5px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.65;
+  text-align: center;
 }
 
-/* 文章 Markdown */
-.md-content h1 { font-size: 20px; font-weight: 700; margin: 14px 0 8px; }
-.md-content h2 { font-size: 17px; font-weight: 700; margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
-.md-content h3 { font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
-.md-content p { margin: 10px 0; }
-.md-content ul, .md-content ol { margin: 8px 0 12px 22px; padding: 0; }
-.md-content li { margin: 4px 0; }
-.md-content blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--primary-bg); background: var(--surface-2); color: var(--text-soft); }
-.md-content hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
-.md-content table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; display: block; overflow-x: auto; }
-.md-content th, .md-content td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+/* 文章 Markdown — 舒適留白排版 */
+.md-content h1 { font-size: 22px; font-weight: 700; margin: 18px 0 14px; line-height: 1.45; }
+.md-content h2 { font-size: 18.5px; font-weight: 700; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); line-height: 1.45; }
+.md-content h3 { font-size: 16.5px; font-weight: 700; margin: 28px 0 12px; line-height: 1.5; }
+.md-content p { margin: 15px 0; line-height: 1.95; }
+.md-content ul, .md-content ol { margin: 14px 0 20px 24px; padding: 0; }
+.md-content li { margin: 9px 0; line-height: 1.85; }
+.md-content blockquote { margin: 20px 0; padding: 12px 18px; border-left: 3px solid var(--primary-bg); background: var(--surface-2); color: var(--text-soft); line-height: 1.85; }
+.md-content hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+.md-content table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 13.5px; display: block; overflow-x: auto; line-height: 1.65; }
+.md-content th, .md-content td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
 .md-content th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
-.md-content code { font-size: 0.88em; padding: 1px 5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.md-content code { font-size: 0.88em; padding: 1px 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
 
 /* 燈箱 */
 .lb-overlay {
