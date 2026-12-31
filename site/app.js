@@ -76,6 +76,15 @@
       if (s.startsWith('# ')) { flushAll(); blocks.push(`<h1>${inlineMd(s.slice(2))}</h1>`); continue; }
       if (s.startsWith('> ')) { flushAll(); blocks.push(`<blockquote>${inlineMd(s.slice(2))}</blockquote>`); continue; }
       if (/^[-*+] /.test(s)) { flushOl(); bufUl.push(`<li>${inlineMd(s.slice(2))}</li>`); continue; }
+      const imgM = s.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (imgM) {
+        flushAll();
+        const alt = imgM[1].trim();
+        const src = imgM[2].trim();
+        const cap = alt ? `<figcaption>${inlineMd(alt)}</figcaption>` : '';
+        blocks.push(`<figure class="inline-fig"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onclick="window.__zoom(this)" />${cap}</figure>`);
+        continue;
+      }
       if (/^\d+\. /.test(s)) { flushUl(); bufOl.push(`<li>${inlineMd(s.replace(/^\d+\. /, ''))}</li>`); continue; }
       flushAll();
       blocks.push(`<p>${inlineMd(s)}</p>`);
@@ -396,7 +405,8 @@
     $('rmMeta').innerHTML = pills;
     $('rmTitle').textContent = title;
 
-    const { html, toc } = renderMdWithInlineImages(md, imgs, true);
+    const hasInlineMdImg = /!\[[^\]]*\]\([^)]+\)/.test(md);
+    const { html, toc } = renderMdWithInlineImages(md, hasInlineMdImg ? [] : imgs, true);
     $('rmBody').innerHTML = html;
 
     if (toc.length >= 2) {
